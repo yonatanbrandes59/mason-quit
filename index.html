@@ -79,6 +79,24 @@
     .form-group input:focus { outline: none; border-color: var(--primary); background: white; }
     .form-group .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; text-align: center; }
 
+    /* ── Type toggle ── */
+    .type-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .type-btn {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 14px 10px; border: 2px solid #e2e8f0; border-radius: 14px;
+      background: #f8fafc; cursor: pointer; transition: all .2s;
+      font-size: 1rem; font-weight: 600; color: var(--text-muted); gap: 4px;
+    }
+    .type-btn span { font-size: 0.74rem; font-weight: 400; color: var(--text-muted); }
+    .type-btn.active {
+      border-color: var(--primary); background: rgba(78,205,196,0.08);
+      color: #2aa89f; box-shadow: 0 0 0 3px rgba(78,205,196,0.15);
+    }
+    .type-btn.active span { color: #2aa89f; }
+    .type-btn:hover:not(.active) { border-color: #cbd5e1; background: #f1f5f9; }
+
     .btn-start {
       width: 100%; padding: 16px;
       background: linear-gradient(135deg, #4ECDC4, #6c63ff);
@@ -331,9 +349,17 @@
       <div class="hint">12 שבועות = 3 חודשים — מומלץ</div>
     </div>
     <div class="form-group">
-      <label>מחיר חפיסה (₪)</label>
-      <input type="number" id="i-price" min="10" max="200" value="45">
-      <div class="hint">לחישוב החיסכון הכלכלי שלך</div>
+      <label>סוג הטבק</label>
+      <div class="type-toggle">
+        <button class="type-btn active" id="type-pack"   onclick="setType('pack')">🚬 חפיסה<span>20 סיגריות</span></button>
+        <button class="type-btn"        id="type-tobacco" onclick="setType('tobacco')">🍂 טבק<span>~100 סיגריות</span></button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label id="price-label">מחיר חפיסה (₪)</label>
+      <input type="number" id="i-price" min="5" max="500" value="45">
+      <div class="hint" id="price-hint">לחישוב החיסכון הכלכלי שלך</div>
     </div>
 
     <button class="btn-start" onclick="startJourney()">🚀 מתחיל עכשיו!</button>
@@ -493,6 +519,24 @@ const STREAK_MSGS = [
   'שבוע שלם בגבול! 🏆',
 ];
 
+// ─── Setup helpers ───────────────────────────────────────────
+let selectedType = 'pack'; // 'pack' | 'tobacco'
+
+function setType(type) {
+  selectedType = type;
+  document.getElementById('type-pack').classList.toggle('active', type === 'pack');
+  document.getElementById('type-tobacco').classList.toggle('active', type === 'tobacco');
+  if (type === 'pack') {
+    document.getElementById('price-label').textContent = 'מחיר חפיסה (₪)';
+    document.getElementById('price-hint').textContent  = '20 סיגריות לחפיסה';
+    document.getElementById('i-price').value = 45;
+  } else {
+    document.getElementById('price-label').textContent = 'מחיר חבילת טבק (₪)';
+    document.getElementById('price-hint').textContent  = '~100 סיגריות לחבילה';
+    document.getElementById('i-price').value = 90;
+  }
+}
+
 // ─── State ───────────────────────────────────────────────────
 let D = null;
 let chartInst = null;
@@ -536,7 +580,8 @@ function calcStats() {
   const totalSmoked = D.cigarettes.length;
   const projected = D.startingLimit * totalDays;
   const avoided = Math.max(0, projected - totalSmoked);
-  const money = Math.round(avoided * (D.pricePerPack / 20));
+  const cigsPerPack = D.cigsPerPack || 20;
+  const money = Math.round(avoided * (D.pricePerPack / cigsPerPack));
   let streak = 0;
   for (let i = 0; i <= daysSince(); i++) {
     const d = new Date(); d.setDate(d.getDate() - i);
@@ -722,11 +767,14 @@ function render() {
 
 // ─── Setup ───────────────────────────────────────────────────
 function startJourney() {
+  const cigsPerPack = selectedType === 'tobacco' ? 100 : 20;
   D = {
-    startDate: new Date().toISOString(),
+    startDate:     new Date().toISOString(),
     startingLimit: Math.max(1, parseInt(document.getElementById('i-start').value)||20),
     targetWeeks:   Math.max(1, parseInt(document.getElementById('i-weeks').value)||12),
     pricePerPack:  Math.max(1, parseFloat(document.getElementById('i-price').value)||45),
+    cigsPerPack,
+    tobaccoType:   selectedType,
     cigarettes: [],
   };
   save(); showApp();
