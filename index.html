@@ -13,17 +13,19 @@
       --success: #6BCB77;
       --danger: #FF4757;
       --warning: #FFA502;
-      --bg-top: #1a1a2e;
-      --bg-bot: #16213e;
+      --bg-top: #0f0c29;
+      --bg-mid: #302b63;
+      --bg-bot: #24243e;
       --card: rgba(255,255,255,0.97);
       --text: #1e293b;
       --text-muted: #64748b;
       --border: rgba(0,0,0,0.08);
+      --glow: rgba(78,205,196,0.35);
     }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
       min-height: 100vh;
       color: var(--text);
     }
@@ -35,177 +37,276 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 20px 16px 32px;
+      padding: 20px 16px 36px;
       gap: 14px;
     }
 
     /* ── Setup ── */
     .setup-wrap {
       background: var(--card);
-      border-radius: 24px;
+      border-radius: 28px;
       padding: 36px 28px 32px;
       max-width: 420px;
       width: 100%;
-      margin-top: 32px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      margin-top: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
     }
-    .setup-wrap h1 { font-size: 2rem; text-align: center; margin-bottom: 6px; }
-    .setup-wrap .lead { text-align: center; color: var(--text-muted); margin-bottom: 28px; font-size: 1rem; }
+    .setup-avatar-ring {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #6c63ff);
+      padding: 3px;
+      margin: 0 auto 18px;
+      box-shadow: 0 0 0 4px rgba(78,205,196,0.2), 0 8px 24px rgba(78,205,196,0.3);
+    }
+    .setup-avatar-ring img {
+      width: 100%; height: 100%;
+      border-radius: 50%; object-fit: cover;
+      border: 3px solid white;
+    }
+    .setup-wrap h1 { font-size: 1.85rem; text-align: center; margin-bottom: 5px; }
+    .setup-wrap .lead { text-align: center; color: var(--text-muted); margin-bottom: 26px; font-size: 0.97rem; line-height: 1.5; }
 
-    .form-group { margin-bottom: 18px; }
-    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.93rem; }
     .form-group input {
       width: 100%; padding: 12px 14px;
       border: 2px solid var(--border); border-radius: 12px;
       font-size: 1.1rem; text-align: center;
       transition: border-color .2s;
+      background: #f8fafc;
     }
-    .form-group input:focus { outline: none; border-color: var(--primary); }
-    .form-group .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; text-align: center; }
+    .form-group input:focus { outline: none; border-color: var(--primary); background: white; }
+    .form-group .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; text-align: center; }
 
     .btn-start {
       width: 100%; padding: 16px;
-      background: linear-gradient(135deg, var(--primary), #38b2a4);
+      background: linear-gradient(135deg, #4ECDC4, #6c63ff);
       color: white; border: none; border-radius: 16px;
-      font-size: 1.15rem; font-weight: 700; cursor: pointer; margin-top: 8px;
-      box-shadow: 0 6px 20px rgba(78,205,196,0.45);
+      font-size: 1.15rem; font-weight: 700; cursor: pointer; margin-top: 10px;
+      box-shadow: 0 6px 24px rgba(78,205,196,0.5);
       transition: transform .15s, box-shadow .15s;
+      letter-spacing: 0.3px;
     }
-    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(78,205,196,0.55); }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(78,205,196,0.55); }
     .btn-start:active { transform: scale(.98); }
 
-    /* ── App header ── */
-    .app-top {
-      display: flex; align-items: center; justify-content: center;
-      position: relative; width: 100%; max-width: 420px; padding-top: 14px;
+    /* ── Hero header ── */
+    .hero {
+      width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 18px; gap: 0;
+      position: relative;
     }
-    .app-top-text { text-align: center; color: white; }
-    .app-top-text h2 { font-size: 1.45rem; font-weight: 700; }
-    .app-top-text .sub { font-size: 0.87rem; opacity: .7; margin-top: 3px; }
+
+    .hero-avatar-wrap {
+      position: relative;
+      width: 88px; height: 88px;
+      margin-bottom: 10px;
+    }
+    .hero-avatar-ring {
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0%, #6c63ff 35%, #FF6B35 65%, var(--primary) 100%);
+      animation: spin 4s linear infinite;
+    }
+    .hero-avatar-bg {
+      position: absolute; inset: 3px;
+      border-radius: 50%;
+      background: var(--bg-mid);
+    }
+    .hero-avatar-img {
+      position: absolute; inset: 5px;
+      border-radius: 50%;
+      object-fit: cover;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+      border: 2px solid white;
+    }
+    .hero-pulse {
+      position: absolute; inset: -10px;
+      border-radius: 50%;
+      background: rgba(78,205,196,0.15);
+      animation: hpulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes spin   { to { transform: rotate(360deg); } }
+    @keyframes hpulse { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.12);opacity:.15} }
+
+    .hero-name {
+      color: white;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .hero-sub {
+      color: rgba(255,255,255,0.65);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
     .btn-gear {
-      position: absolute; left: 0; top: 14px;
-      background: rgba(255,255,255,0.1); border: none; border-radius: 50%;
-      width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; color: white;
-      transition: background .2s;
+      position: absolute; left: 0; top: 18px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%; width: 38px; height: 38px;
+      font-size: 1.05rem; cursor: pointer; color: white;
+      transition: background .2s; backdrop-filter: blur(8px);
     }
     .btn-gear:hover { background: rgba(255,255,255,0.2); }
 
-    /* ── Card ── */
+    /* ── Cards ── */
     .card {
       background: var(--card);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.18);
       width: 100%; max-width: 420px;
     }
 
     /* ── Progress ring card ── */
-    .card-ring { display: flex; flex-direction: column; align-items: center; padding: 26px 22px 18px; }
-
-    .ring-wrap { position: relative; width: 170px; height: 170px; margin-bottom: 12px; }
+    .card-ring {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 26px 22px 18px;
+      background: linear-gradient(160deg, #ffffff 60%, #f0fdfc);
+    }
+    .ring-wrap { position: relative; width: 172px; height: 172px; margin-bottom: 12px; }
     .ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
     .ring-bg  { fill: none; stroke: #e8edf2; stroke-width: 13; }
-    .ring-fg  { fill: none; stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset .55s ease, stroke .3s; }
+    .ring-fg  { fill: none; stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), stroke .3s; }
     .ring-inner {
       position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
+      transform: translate(-50%, -50%); text-align: center;
     }
-    .ring-num { display: block; font-size: 2.7rem; font-weight: 800; line-height: 1; color: var(--text); }
-    .ring-sub { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
-
-    .limit-line { font-size: 0.93rem; color: var(--text-muted); text-align: center; }
+    .ring-num { display: block; font-size: 2.8rem; font-weight: 900; line-height: 1; color: var(--text); }
+    .ring-sub { display: block; font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; letter-spacing: 0.3px; text-transform: uppercase; }
+    .limit-line { font-size: 0.92rem; color: var(--text-muted); text-align: center; }
     .limit-line strong { color: var(--text); }
-    .last-cig { text-align: center; font-size: 0.87rem; color: var(--text-muted); margin-top: 6px; }
+    .last-cig { text-align: center; font-size: 0.86rem; color: var(--text-muted); margin-top: 6px; }
     .last-cig span { font-weight: 600; color: var(--text); }
-
     .plan-row {
       display: flex; justify-content: space-between; align-items: center;
-      margin-top: 10px; font-size: 0.82rem; color: var(--text-muted);
+      margin-top: 11px; font-size: 0.8rem; color: var(--text-muted); width: 100%;
     }
     .week-badge {
-      background: rgba(78,205,196,.15); color: #2aa89f;
-      padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 0.79rem;
+      background: linear-gradient(135deg, rgba(78,205,196,.18), rgba(108,99,255,.18));
+      color: #4ECDC4; padding: 3px 10px; border-radius: 20px;
+      font-weight: 700; font-size: 0.78rem;
     }
 
     /* ── Motivation ── */
-    .card-motiv { padding: 15px 18px; border-right: 4px solid var(--primary); }
-    .card-motiv.warn { border-color: var(--warning); }
-    .card-motiv.bad  { border-color: var(--danger); }
-    .card-motiv.good { border-color: var(--success); }
-    .motiv-text { font-size: 0.97rem; font-weight: 500; line-height: 1.5; }
+    .card-motiv {
+      padding: 15px 18px;
+      border-right: 4px solid var(--primary);
+      background: linear-gradient(135deg, #ffffff, #f0fdfc);
+    }
+    .card-motiv.warn { border-color: var(--warning); background: linear-gradient(135deg, #fff, #fffbeb); }
+    .card-motiv.bad  { border-color: var(--danger);  background: linear-gradient(135deg, #fff, #fff5f5); }
+    .card-motiv.good { border-color: var(--success);  background: linear-gradient(135deg, #fff, #f0fdf4); }
+    .motiv-text { font-size: 0.96rem; font-weight: 500; line-height: 1.55; }
 
-    /* ── Smoke button card ── */
-    .card-smoke { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 22px; }
+    /* ── Smoke button ── */
+    .card-smoke { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 20px; }
     .btn-smoke {
       width: 100%; padding: 20px;
-      background: linear-gradient(135deg, #FF6B35, #ff8c42);
-      color: white; border: none; border-radius: 16px;
-      font-size: 1.25rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 6px 22px rgba(255,107,53,.42);
+      background: linear-gradient(135deg, #FF6B35 0%, #ff4d00 100%);
+      color: white; border: none; border-radius: 18px;
+      font-size: 1.25rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(255,77,0,.38), inset 0 1px 0 rgba(255,255,255,.15);
       transition: transform .12s, box-shadow .12s;
+      letter-spacing: 0.5px;
     }
-    .btn-smoke:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,107,53,.52); }
+    .btn-smoke:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255,77,0,.45); }
     .btn-smoke:active { transform: scale(.97); }
-
     .over-banner {
-      width: 100%; background: linear-gradient(135deg, #FF4757, #ff6b81);
-      color: white; border-radius: 12px; padding: 10px 14px;
-      font-size: 0.88rem; font-weight: 600; text-align: center;
+      width: 100%; background: linear-gradient(135deg, #FF4757, #c0392b);
+      color: white; border-radius: 13px; padding: 11px 14px;
+      font-size: 0.87rem; font-weight: 600; text-align: center;
+      box-shadow: 0 4px 12px rgba(255,71,87,.25);
     }
-
     .btn-undo {
-      background: none; border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 8px 18px;
-      font-size: 0.86rem; color: var(--text-muted); cursor: pointer;
+      background: none; border: 1.5px solid #e2e8f0;
+      border-radius: 11px; padding: 8px 18px;
+      font-size: 0.84rem; color: var(--text-muted); cursor: pointer;
       transition: all .2s;
     }
-    .btn-undo:hover:not(:disabled) { background: #f1f5f9; color: var(--text); }
-    .btn-undo:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-undo:hover:not(:disabled) { background: #f8fafc; color: var(--text); border-color: #cbd5e1; }
+    .btn-undo:disabled { opacity: .35; cursor: not-allowed; }
 
     /* ── Stats ── */
-    .stats-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 12px; width: 100%; max-width: 420px;
-    }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; }
     .stat-card {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,.1); text-align: center;
+      background: var(--card); border-radius: 18px; padding: 18px 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.1); text-align: center;
+      transition: transform .2s;
     }
-    .stat-icon { font-size: 1.5rem; margin-bottom: 4px; }
-    .stat-val { display: block; font-size: 1.35rem; font-weight: 800; }
-    .stat-lbl { display: block; font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-icon { font-size: 1.6rem; margin-bottom: 5px; }
+    .stat-val { display: block; font-size: 1.4rem; font-weight: 900; }
+    .stat-lbl { display: block; font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; letter-spacing: 0.2px; }
 
     /* ── Chart ── */
-    .card-chart { padding: 18px 18px 14px; }
-    .chart-hd { font-size: 0.97rem; font-weight: 700; margin-bottom: 14px; }
+    .card-chart { padding: 18px 16px 14px; }
+    .chart-hd { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+
+    /* ── Streak banner ── */
+    .streak-banner {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(135deg, #6BCB77, #38a169);
+      border-radius: 18px; padding: 14px 20px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 6px 20px rgba(107,203,119,.3);
+      color: white;
+    }
+    .streak-banner .s-icon { font-size: 1.8rem; }
+    .streak-banner .s-text { font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+    .streak-banner .s-text strong { font-size: 1.1rem; display: block; }
 
     /* ── Modal ── */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.6);
+      position: fixed; inset: 0; background: rgba(0,0,0,.65);
       display: flex; align-items: center; justify-content: center;
-      z-index: 200; padding: 20px;
+      z-index: 200; padding: 20px; backdrop-filter: blur(4px);
     }
     .modal-bg.hidden { display: none; }
     .modal-box {
-      background: white; border-radius: 20px; padding: 28px 24px;
+      background: white; border-radius: 24px; padding: 28px 24px;
       max-width: 310px; width: 100%; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
     }
     .modal-box h3 { font-size: 1.15rem; margin-bottom: 8px; }
-    .modal-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.5; }
+    .modal-box p  { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.5; }
     .modal-btns { display: flex; gap: 10px; }
-    .btn-cancel  { flex:1; padding:12px; border:1.5px solid var(--border); border-radius:12px; background:white; cursor:pointer; font-size:.93rem; }
-    .btn-reset   { flex:1; padding:12px; border:none; border-radius:12px; background:var(--danger); color:white; cursor:pointer; font-size:.93rem; font-weight:600; }
+    .btn-cancel { flex:1; padding:12px; border:1.5px solid #e2e8f0; border-radius:12px; background:white; cursor:pointer; font-size:.93rem; }
+    .btn-reset  { flex:1; padding:12px; border:none; border-radius:12px; background:var(--danger); color:white; cursor:pointer; font-size:.93rem; font-weight:700; }
 
     /* ── Footer ── */
-    .footer { color: rgba(255,255,255,.38); font-size: .76rem; text-align: center; padding: 6px 0 8px; }
+    .footer { color: rgba(255,255,255,.3); font-size: .73rem; text-align: center; padding: 4px 0 6px; }
 
     /* ── Animations ── */
-    @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-    .fade-in { animation: fadeUp .3s ease-out; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeUp .35s ease-out both; }
+    .fade-in:nth-child(2) { animation-delay:.05s }
+    .fade-in:nth-child(3) { animation-delay:.1s }
+    .fade-in:nth-child(4) { animation-delay:.15s }
 
-    @keyframes bump { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
-    .bump { animation: bump .25s ease; }
+    @keyframes bump { 0%,100%{transform:scale(1)} 40%{transform:scale(1.06)} }
+    .bump { animation: bump .28s ease; }
+
+    /* ── Progress bar at very top ── */
+    .top-progress {
+      width: 100%; max-width: 420px;
+      height: 4px;
+      background: rgba(255,255,255,.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .top-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #6c63ff);
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
   </style>
 </head>
 <body>
@@ -213,21 +314,22 @@
 <!-- ══ Setup Screen ══ -->
 <div id="s-setup" class="screen">
   <div class="setup-wrap fade-in">
+    <div class="setup-avatar-ring">
+      <img src="mason.jpg" alt="מייסון">
+    </div>
     <h1>🚭 היי מייסון!</h1>
-    <p class="lead">בוא נתכנן ביחד את הדרך שלך לגמילה מסיגריות</p>
+    <p class="lead">בוא נתכנן ביחד את הדרך שלך לגמילה מסיגריות — צעד אחד בכל פעם</p>
 
     <div class="form-group">
       <label>כמה סיגריות ביום אתה מעשן עכשיו?</label>
       <input type="number" id="i-start" min="1" max="80" value="20">
       <div class="hint">זאת תהיה מגבלת ההתחלה</div>
     </div>
-
     <div class="form-group">
       <label>תוך כמה שבועות להגיע לאפס?</label>
       <input type="number" id="i-weeks" min="4" max="52" value="12">
       <div class="hint">12 שבועות = 3 חודשים — מומלץ</div>
     </div>
-
     <div class="form-group">
       <label>מחיר חפיסה (₪)</label>
       <input type="number" id="i-price" min="10" max="200" value="45">
@@ -241,46 +343,65 @@
 <!-- ══ App Screen ══ -->
 <div id="s-app" class="screen">
 
-  <div class="app-top">
-    <div class="app-top-text">
-      <h2 id="hdr-title">מייסון — יום 1</h2>
-      <div class="sub" id="hdr-sub">שבוע 1 • מגבלה: 20 סיגריות</div>
-    </div>
+  <!-- Top progress bar -->
+  <div class="top-progress" style="margin-top:0">
+    <div class="top-progress-fill" id="top-bar" style="width:0%"></div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
     <button class="btn-gear" onclick="openModal()" title="הגדרות">⚙️</button>
+    <div class="hero-avatar-wrap">
+      <div class="hero-pulse"></div>
+      <div class="hero-avatar-ring"></div>
+      <div class="hero-avatar-bg"></div>
+      <img class="hero-avatar-img" src="mason.jpg" alt="מייסון">
+    </div>
+    <div class="hero-name" id="hdr-title">מייסון — יום 1</div>
+    <div class="hero-sub"  id="hdr-sub">שבוע 1 מתוך 12 • מגבלה: 20 סיגריות</div>
   </div>
 
   <!-- Progress ring -->
   <div class="card card-ring fade-in">
     <div class="ring-wrap">
-      <svg viewBox="0 0 170 170">
-        <circle class="ring-bg" cx="85" cy="85" r="72"/>
-        <circle class="ring-fg" id="ring-fg" cx="85" cy="85" r="72"/>
+      <svg viewBox="0 0 172 172">
+        <circle class="ring-bg" cx="86" cy="86" r="72"/>
+        <circle class="ring-fg" id="ring-fg" cx="86" cy="86" r="72"/>
       </svg>
       <div class="ring-inner">
         <span class="ring-num" id="ring-num">0</span>
         <span class="ring-sub">עישנת היום</span>
       </div>
     </div>
-    <div class="limit-line" id="limit-line">מגבלה יומית: <strong>20</strong></div>
-    <div class="last-cig" id="last-cig">עוד לא עישנת היום 🌟</div>
+    <div class="limit-line" id="limit-line">מגבלה יומית: <strong>20</strong> סיגריות</div>
+    <div class="last-cig"   id="last-cig">עוד לא עישנת היום 🌟</div>
     <div class="plan-row">
       <span id="plan-pct">0% מהגמילה הושלם</span>
       <span class="week-badge" id="plan-badge">שבוע 1</span>
     </div>
   </div>
 
-  <!-- Motivational message -->
+  <!-- Motivation -->
   <div class="card card-motiv fade-in" id="motiv-card">
     <div class="motiv-text" id="motiv-text">טוען...</div>
   </div>
 
   <!-- Smoke button -->
-  <div class="card card-smoke">
+  <div class="card card-smoke fade-in">
     <button class="btn-smoke" id="btn-smoke" onclick="smoked()">🚬 עישנתי</button>
     <div class="over-banner" id="over-banner" style="display:none">
       ⚠️ עברת את המגבלה היום — מחר מתחיל דף חדש!
     </div>
     <button class="btn-undo" id="btn-undo" onclick="undoLast()">↩️ ביטול האחרונה</button>
+  </div>
+
+  <!-- Streak banner (shown when streak ≥ 3) -->
+  <div class="streak-banner fade-in" id="streak-banner" style="display:none">
+    <div class="s-icon">🔥</div>
+    <div class="s-text">
+      <strong id="streak-title"></strong>
+      <span id="streak-sub"></span>
+    </div>
   </div>
 
   <!-- Stats grid -->
@@ -314,8 +435,7 @@
   </div>
 
   <div class="footer">
-    מייסון — דרך לגמילה 🚭<br>
-    כל יום חשוב. כל סיגריה שלא עישנת היא ניצחון.
+    מייסון — דרך לגמילה 🚭 · כל יום חשוב
   </div>
 </div>
 
@@ -334,78 +454,78 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 // ─── Constants ───────────────────────────────────────────────
-const CIRC = 2 * Math.PI * 72; // r = 72
+const CIRC = 2 * Math.PI * 72;
 
 const MSG = {
   perfect: [
-    'מדהים! עוד לא עישנת היום 🌟',
+    'מדהים מייסון! עוד לא עישנת היום 🌟',
     'כל בוקר ללא סיגריה מחזק את הרצון שלך 💪',
-    'הגוף שלך מתחיל להחלים — כל שעה חשובה ❤️',
+    'הגוף שלך מתחיל להחלים — כל שעה שעוברת חשובה ❤️',
   ],
   good: [
-    'אתה בשליטה מלאה — המשך כך! 👍',
+    'מייסון בשליטה מלאה — המשך כך! 👍',
     'יפה מאוד! אתה הולך בדרך הנכונה 🎯',
     'כל סיגריה שלא עישנת היא ניצחון קטן ⭐',
   ],
   mid: [
     'בחצי הדרך — שמור על הקצב!',
     'מודעות היא כבר חצי מהגמילה 🧠',
-    'אתה בשליטה — שים לב לכמה נשאר לך',
+    'אתה בשליטה — שים לב לכמה נשאר',
   ],
   warn: [
     '⚠️ אתה מתקרב למגבלה — האם זה באמת נחוץ?',
     'לפני הסיגריה הבאה: שתה כוס מים ותמתין 5 דקות 💧',
-    'הסחת דעת עוזרת — צא להליכה קצרה! 🚶',
+    'הסחת דעת עוזרת — צא להליכה קצרה 🚶',
   ],
   over: [
-    'זה בסדר — עברת היום, אבל מחר מתחיל פרק חדש 🌅',
+    'זה בסדר מייסון — עברת היום, מחר מתחיל פרק חדש 🌅',
     'גמילה היא מסע עם גבעות ועמקים. קום וכבוש! 💙',
     'אל תתייאש — כל יום הוא הזדמנות חדשה 🌱',
   ],
 };
 
+const STREAK_MSGS = [
+  '', '', '',
+  'רצף של 3 ימים! 🎉',
+  'ארבעה ימים ברצף 💪',
+  'חמישה ימים — שבוע כמעט! 🔥',
+  'שישה ימים ברצף! מדהים',
+  'שבוע שלם בגבול! 🏆',
+];
+
 // ─── State ───────────────────────────────────────────────────
-let D = null; // appData
+let D = null;
 let chartInst = null;
 let tickInterval = null;
 
-// ─── Persist ─────────────────────────────────────────────────
 function load() {
   try {
-    const raw = localStorage.getItem('mason_v1');
+    const raw = localStorage.getItem('mason_v2');
     if (raw) { D = JSON.parse(raw); return true; }
   } catch {}
   return false;
 }
+function save() { localStorage.setItem('mason_v2', JSON.stringify(D)); }
 
-function save() {
-  localStorage.setItem('mason_v1', JSON.stringify(D));
-}
-
-// ─── Core calculations ────────────────────────────────────────
-function daysSince(offsetToday = 0) {
+// ─── Calculations ────────────────────────────────────────────
+function daysSince(daysAgo = 0) {
   const s = new Date(D.startDate); s.setHours(0,0,0,0);
-  const n = new Date(); n.setHours(0,0,0,0);
-  n.setDate(n.getDate() - offsetToday);
+  const n = new Date(); n.setHours(0,0,0,0); n.setDate(n.getDate() - daysAgo);
   return Math.max(0, Math.floor((n - s) / 86400000));
 }
 
 function limitForDay(daysAgo = 0) {
-  const days = daysSince(daysAgo);
-  const week = Math.floor(days / 7);
+  const week = Math.floor(daysSince(daysAgo) / 7);
   const step = D.startingLimit / D.targetWeeks;
   return Math.max(0, Math.round(D.startingLimit - week * step));
 }
 
 function dateKey(d) { return d.toISOString().slice(0, 10); }
 function todayKey() { return dateKey(new Date()); }
-
 function countOnDate(key) {
   return D.cigarettes.filter(ts => dateKey(new Date(ts)) === key).length;
 }
-
 function todayCount() { return countOnDate(todayKey()); }
-
 function lastCigTime() {
   if (!D.cigarettes.length) return null;
   return new Date(D.cigarettes[D.cigarettes.length - 1]);
@@ -414,36 +534,32 @@ function lastCigTime() {
 function calcStats() {
   const totalDays = daysSince() + 1;
   const totalSmoked = D.cigarettes.length;
-  const projectedTotal = D.startingLimit * totalDays;
-  const totalAvoided = Math.max(0, projectedTotal - totalSmoked);
-  const moneySaved = Math.round(totalAvoided * (D.pricePerPack / 20));
-
+  const projected = D.startingLimit * totalDays;
+  const avoided = Math.max(0, projected - totalSmoked);
+  const money = Math.round(avoided * (D.pricePerPack / 20));
   let streak = 0;
   for (let i = 0; i <= daysSince(); i++) {
     const d = new Date(); d.setDate(d.getDate() - i);
     if (countOnDate(dateKey(d)) <= limitForDay(i)) streak++;
     else break;
   }
-
-  return { moneySaved, totalAvoided, streak, totalDays };
+  return { money, avoided, streak, totalDays };
 }
 
-// ─── Motivation ───────────────────────────────────────────────
+// ─── Motivation ──────────────────────────────────────────────
 function getMotiv(count, limit) {
   const idx = daysSince() % 3;
-  if (limit === 0 && count === 0)
-    return { text: '🎉 יום ללא עישון מוחלט! זה עצום!', cls: 'good' };
-  if (limit === 0)
-    return { text: MSG.over[idx], cls: 'bad' };
+  if (limit === 0 && count === 0) return { text: '🎉 יום ללא עישון מוחלט! מייסון — גאה בך מאוד!', cls: 'good' };
+  if (limit === 0)  return { text: MSG.over[idx],    cls: 'bad'  };
   const r = count / limit;
-  if (count === 0)   return { text: MSG.perfect[idx], cls: 'good' };
-  if (r <= 0.4)      return { text: MSG.good[idx],    cls: 'good' };
-  if (r <= 0.65)     return { text: MSG.mid[idx],     cls: '' };
-  if (r < 1)         return { text: MSG.warn[idx],    cls: 'warn' };
-  return               { text: MSG.over[idx],          cls: 'bad' };
+  if (count === 0)  return { text: MSG.perfect[idx], cls: 'good' };
+  if (r <= 0.4)     return { text: MSG.good[idx],    cls: 'good' };
+  if (r <= 0.65)    return { text: MSG.mid[idx],     cls: ''     };
+  if (r < 1)        return { text: MSG.warn[idx],    cls: 'warn' };
+  return                   { text: MSG.over[idx],    cls: 'bad'  };
 }
 
-// ─── Format ───────────────────────────────────────────────────
+// ─── Format ──────────────────────────────────────────────────
 function timeSince(d) {
   const m = Math.floor((Date.now() - d.getTime()) / 60000);
   if (m < 1) return 'לפני פחות מדקה';
@@ -458,56 +574,48 @@ function smoked() {
   D.cigarettes.push(new Date().toISOString());
   save();
   const b = document.getElementById('btn-smoke');
-  b.classList.remove('bump');
-  void b.offsetWidth; // reflow to restart animation
-  b.classList.add('bump');
+  b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   render();
 }
 
 function undoLast() {
   const tk = todayKey();
-  const todayIdxs = D.cigarettes
-    .map((ts, i) => ({ ts, i }))
-    .filter(({ ts }) => dateKey(new Date(ts)) === tk);
+  const todayIdxs = D.cigarettes.map((ts,i)=>({ts,i})).filter(({ts})=>dateKey(new Date(ts))===tk);
   if (!todayIdxs.length) return;
-  D.cigarettes.splice(todayIdxs[todayIdxs.length - 1].i, 1);
-  save();
-  render();
+  D.cigarettes.splice(todayIdxs[todayIdxs.length-1].i, 1);
+  save(); render();
 }
 
-// ─── Render ───────────────────────────────────────────────────
+// ─── Ring ────────────────────────────────────────────────────
 function updateRing(count, limit) {
   const fg = document.getElementById('ring-fg');
-  const ratio = limit > 0 ? Math.min(1, count / limit) : (count > 0 ? 1 : 0);
-  fg.style.strokeDasharray = CIRC;
+  const ratio = limit > 0 ? Math.min(1, count/limit) : (count > 0 ? 1 : 0);
+  fg.style.strokeDasharray  = CIRC;
   fg.style.strokeDashoffset = CIRC * (1 - ratio);
   fg.style.stroke =
-    ratio === 0   ? '#d1d5db' :
-    ratio < 0.5   ? '#6BCB77' :
-    ratio < 0.8   ? '#FFA502' :
-    ratio < 1     ? '#FF6B35' : '#FF4757';
+    ratio === 0 ? '#d1d5db' :
+    ratio < 0.5 ? '#6BCB77' :
+    ratio < 0.8 ? '#FFA502' :
+    ratio < 1   ? '#FF6B35' : '#FF4757';
   document.getElementById('ring-num').textContent = count;
 }
 
-let prevChartSig = '';
+// ─── Chart ───────────────────────────────────────────────────
+let prevSig = '';
 function updateChart() {
-  const labels = [], actual = [], limits = [];
+  const labels=[], actual=[], limits=[];
   const now = new Date();
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(now); d.setDate(d.getDate() - i);
+  for (let i=13; i>=0; i--) {
+    const d = new Date(now); d.setDate(d.getDate()-i);
     const k = dateKey(d);
-    labels.push(k.slice(5).replace('-', '/'));
+    labels.push(k.slice(5).replace('-','/'));
     actual.push(countOnDate(k));
     limits.push(limitForDay(i));
   }
-  const sig = JSON.stringify({ actual, limits });
-  if (sig === prevChartSig) return;
-  prevChartSig = sig;
-
-  const bgColors = actual.map((v, i) =>
-    v > limits[i] ? 'rgba(255,71,87,0.7)' : 'rgba(78,205,196,0.7)'
-  );
-
+  const sig = JSON.stringify({actual,limits});
+  if (sig === prevSig) return;
+  prevSig = sig;
+  const bgColors = actual.map((v,i)=> v>limits[i] ? 'rgba(255,71,87,0.75)' : 'rgba(78,205,196,0.75)');
   if (chartInst) {
     chartInst.data.labels = labels;
     chartInst.data.datasets[0].data = actual;
@@ -516,68 +624,45 @@ function updateChart() {
     chartInst.update('none');
     return;
   }
-
   const ctx = document.getElementById('chart').getContext('2d');
   chartInst = new Chart(ctx, {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        {
-          label: 'עישנת',
-          data: actual,
-          backgroundColor: bgColors,
-          borderRadius: 6,
-          order: 2,
-        },
-        {
-          label: 'מגבלה',
-          data: limits,
-          type: 'line',
-          borderColor: '#FF6B35',
-          borderWidth: 2,
-          borderDash: [5, 4],
-          pointRadius: 3,
-          pointBackgroundColor: '#FF6B35',
-          fill: false,
-          tension: 0.25,
-          order: 1,
-        },
+        { label:'עישנת', data:actual, backgroundColor:bgColors, borderRadius:7, order:2 },
+        { label:'מגבלה', data:limits, type:'line', borderColor:'#FF6B35', borderWidth:2,
+          borderDash:[5,4], pointRadius:3, pointBackgroundColor:'#FF6B35',
+          fill:false, tension:.25, order:1 },
       ],
     },
     options: {
       responsive: true,
       plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { font: { size: 12 }, boxWidth: 14 },
-        },
+        legend: { position:'bottom', labels:{ font:{size:12}, boxWidth:14, padding:16 } },
       },
       scales: {
-        y: {
-          beginAtZero: true,
-          grid: { color: 'rgba(0,0,0,0.05)' },
-          ticks: { stepSize: 1 },
-        },
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 10 } },
-        },
+        y: { beginAtZero:true, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{stepSize:1} },
+        x: { grid:{display:false}, ticks:{font:{size:10}} },
       },
     },
   });
 }
 
+// ─── Render ──────────────────────────────────────────────────
 function render() {
-  const count = todayCount();
-  const limit = limitForDay();
-  const days  = daysSince();
-  const week  = Math.floor(days / 7) + 1;
-  const pct   = Math.min(100, Math.round((days / (D.targetWeeks * 7)) * 100));
+  const count  = todayCount();
+  const limit  = limitForDay();
+  const days   = daysSince();
+  const week   = Math.floor(days/7) + 1;
+  const pct    = Math.min(100, Math.round((days / (D.targetWeeks*7)) * 100));
 
-  // Header
-  document.getElementById('hdr-title').textContent = `מייסון — יום ${days + 1}`;
-  document.getElementById('hdr-sub').textContent =
+  // Top bar
+  document.getElementById('top-bar').style.width = pct + '%';
+
+  // Hero
+  document.getElementById('hdr-title').textContent = `מייסון — יום ${days+1}`;
+  document.getElementById('hdr-sub').textContent   =
     `שבוע ${week} מתוך ${D.targetWeeks} • מגבלה: ${limit} סיגריות`;
 
   // Ring
@@ -585,7 +670,7 @@ function render() {
   document.getElementById('limit-line').innerHTML =
     `מגבלה יומית: <strong>${limit}</strong> סיגריות`;
 
-  // Last cigarette
+  // Last cig
   const last = lastCigTime();
   const lastEl = document.getElementById('last-cig');
   if (last && dateKey(last) === todayKey()) {
@@ -595,7 +680,7 @@ function render() {
   }
 
   // Plan
-  document.getElementById('plan-pct').textContent = `${pct}% מהגמילה הושלם`;
+  document.getElementById('plan-pct').textContent   = `${pct}% מהגמילה הושלם`;
   document.getElementById('plan-badge').textContent = `שבוע ${week}`;
 
   // Motivation
@@ -613,23 +698,38 @@ function render() {
 
   // Stats
   const st = calcStats();
-  document.getElementById('s-money').textContent   = `₪${st.moneySaved}`;
-  document.getElementById('s-avoided').textContent = st.totalAvoided;
+  document.getElementById('s-money').textContent   = `₪${st.money}`;
+  document.getElementById('s-avoided').textContent = st.avoided;
   document.getElementById('s-streak').textContent  = st.streak;
   document.getElementById('s-days').textContent    = st.totalDays;
+
+  // Streak banner
+  const sb = document.getElementById('streak-banner');
+  if (st.streak >= 3) {
+    sb.style.display = 'flex';
+    const msg = STREAK_MSGS[Math.min(st.streak, STREAK_MSGS.length-1)]
+      || `${st.streak} ימים ברצף בגבול! 🏆`;
+    document.getElementById('streak-title').textContent = msg;
+    document.getElementById('streak-sub').textContent   =
+      `אתה על ה-streak הכי טוב שלך 🔥`;
+  } else {
+    sb.style.display = 'none';
+  }
 
   // Chart
   updateChart();
 }
 
-// ─── Setup ────────────────────────────────────────────────────
+// ─── Setup ───────────────────────────────────────────────────
 function startJourney() {
-  const startingLimit = Math.max(1, parseInt(document.getElementById('i-start').value) || 20);
-  const targetWeeks   = Math.max(1, parseInt(document.getElementById('i-weeks').value) || 12);
-  const pricePerPack  = Math.max(1, parseFloat(document.getElementById('i-price').value) || 45);
-  D = { startDate: new Date().toISOString(), startingLimit, targetWeeks, pricePerPack, cigarettes: [] };
-  save();
-  showApp();
+  D = {
+    startDate: new Date().toISOString(),
+    startingLimit: Math.max(1, parseInt(document.getElementById('i-start').value)||20),
+    targetWeeks:   Math.max(1, parseInt(document.getElementById('i-weeks').value)||12),
+    pricePerPack:  Math.max(1, parseFloat(document.getElementById('i-price').value)||45),
+    cigarettes: [],
+  };
+  save(); showApp();
 }
 
 function showApp() {
@@ -640,14 +740,13 @@ function showApp() {
   tickInterval = setInterval(render, 60000);
 }
 
-// ─── Modal ────────────────────────────────────────────────────
+// ─── Modal ───────────────────────────────────────────────────
 function openModal()  { document.getElementById('modal').classList.remove('hidden'); }
 function closeModal() { document.getElementById('modal').classList.add('hidden'); }
-
 function resetAll() {
-  localStorage.removeItem('mason_v1');
+  localStorage.removeItem('mason_v2');
   D = null;
-  if (chartInst) { chartInst.destroy(); chartInst = null; prevChartSig = ''; }
+  if (chartInst) { chartInst.destroy(); chartInst = null; prevSig = ''; }
   if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
   closeModal();
   document.getElementById('s-app').classList.remove('active');
@@ -655,11 +754,8 @@ function resetAll() {
 }
 
 // ─── Init ────────────────────────────────────────────────────
-if (load()) {
-  showApp();
-} else {
-  document.getElementById('s-setup').classList.add('active');
-}
+if (load()) showApp();
+else document.getElementById('s-setup').classList.add('active');
 </script>
 </body>
 </html>
