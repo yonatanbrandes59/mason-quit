@@ -311,6 +311,40 @@
     @keyframes bump { 0%,100%{transform:scale(1)} 40%{transform:scale(1.06)} }
     .bump { animation: bump .28s ease; }
 
+    /* ── Yafes toast ── */
+    .yafes-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: linear-gradient(135deg, #1a1a2e, #302b63);
+      color: white;
+      border-radius: 24px;
+      padding: 28px 36px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      text-align: center;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 3px rgba(255,107,53,0.5);
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+      transition: none;
+    }
+    .yafes-toast.show {
+      animation: toastPop 1.8s cubic-bezier(.36,.07,.19,.97) forwards;
+    }
+    @keyframes toastPop {
+      0%   { opacity:0; transform:translate(-50%,-50%) scale(0.6); }
+      15%  { opacity:1; transform:translate(-50%,-50%) scale(1.08); }
+      25%  { transform:translate(-50%,-50%) scale(0.96); }
+      35%  { transform:translate(-50%,-50%) scale(1.03); }
+      50%  { opacity:1; transform:translate(-50%,-50%) scale(1); }
+      80%  { opacity:1; transform:translate(-50%,-50%) scale(1); }
+      100% { opacity:0; transform:translate(-50%,-50%) scale(0.8); }
+    }
+
     /* ── Progress bar at very top ── */
     .top-progress {
       width: 100%; max-width: 420px;
@@ -459,6 +493,9 @@
     <div class="chart-hd">📊 14 הימים האחרונים</div>
     <canvas id="chart" height="200"></canvas>
   </div>
+
+  <!-- Yafes toast -->
+  <div class="yafes-toast" id="yafes-toast">😤 יאפס יזין<br>תפסיק לעשן!</div>
 
   <div class="footer">
     מייסון — דרך לגמילה 🚭 · כל יום חשוב
@@ -620,7 +657,16 @@ function smoked() {
   save();
   const b = document.getElementById('btn-smoke');
   b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  showYafes();
   render();
+}
+
+function showYafes() {
+  const t = document.getElementById('yafes-toast');
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1900);
 }
 
 function undoLast() {
