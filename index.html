@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מייסון — דרך לגמילה 🚭</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #4ECDC4;
+      --smoke-btn: #FF6B35;
+      --success: #6BCB77;
+      --danger: #FF4757;
+      --warning: #FFA502;
+      --bg-top: #1a1a2e;
+      --bg-bot: #16213e;
+      --card: rgba(255,255,255,0.97);
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── Screens ── */
+    .screen { display: none; }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 16px 32px;
+      gap: 14px;
+    }
+
+    /* ── Setup ── */
+    .setup-wrap {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 36px 28px 32px;
+      max-width: 420px;
+      width: 100%;
+      margin-top: 32px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+    }
+    .setup-wrap h1 { font-size: 2rem; text-align: center; margin-bottom: 6px; }
+    .setup-wrap .lead { text-align: center; color: var(--text-muted); margin-bottom: 28px; font-size: 1rem; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-group input {
+      width: 100%; padding: 12px 14px;
+      border: 2px solid var(--border); border-radius: 12px;
+      font-size: 1.1rem; text-align: center;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+    .form-group .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; text-align: center; }
+
+    .btn-start {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--primary), #38b2a4);
+      color: white; border: none; border-radius: 16px;
+      font-size: 1.15rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+      box-shadow: 0 6px 20px rgba(78,205,196,0.45);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(78,205,196,0.55); }
+    .btn-start:active { transform: scale(.98); }
+
+    /* ── App header ── */
+    .app-top {
+      display: flex; align-items: center; justify-content: center;
+      position: relative; width: 100%; max-width: 420px; padding-top: 14px;
+    }
+    .app-top-text { text-align: center; color: white; }
+    .app-top-text h2 { font-size: 1.45rem; font-weight: 700; }
+    .app-top-text .sub { font-size: 0.87rem; opacity: .7; margin-top: 3px; }
+    .btn-gear {
+      position: absolute; left: 0; top: 14px;
+      background: rgba(255,255,255,0.1); border: none; border-radius: 50%;
+      width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; color: white;
+      transition: background .2s;
+    }
+    .btn-gear:hover { background: rgba(255,255,255,0.2); }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+      width: 100%; max-width: 420px;
+    }
+
+    /* ── Progress ring card ── */
+    .card-ring { display: flex; flex-direction: column; align-items: center; padding: 26px 22px 18px; }
+
+    .ring-wrap { position: relative; width: 170px; height: 170px; margin-bottom: 12px; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .ring-bg  { fill: none; stroke: #e8edf2; stroke-width: 13; }
+    .ring-fg  { fill: none; stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset .55s ease, stroke .3s; }
+    .ring-inner {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .ring-num { display: block; font-size: 2.7rem; font-weight: 800; line-height: 1; color: var(--text); }
+    .ring-sub { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+
+    .limit-line { font-size: 0.93rem; color: var(--text-muted); text-align: center; }
+    .limit-line strong { color: var(--text); }
+    .last-cig { text-align: center; font-size: 0.87rem; color: var(--text-muted); margin-top: 6px; }
+    .last-cig span { font-weight: 600; color: var(--text); }
+
+    .plan-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; font-size: 0.82rem; color: var(--text-muted);
+    }
+    .week-badge {
+      background: rgba(78,205,196,.15); color: #2aa89f;
+      padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 0.79rem;
+    }
+
+    /* ── Motivation ── */
+    .card-motiv { padding: 15px 18px; border-right: 4px solid var(--primary); }
+    .card-motiv.warn { border-color: var(--warning); }
+    .card-motiv.bad  { border-color: var(--danger); }
+    .card-motiv.good { border-color: var(--success); }
+    .motiv-text { font-size: 0.97rem; font-weight: 500; line-height: 1.5; }
+
+    /* ── Smoke button card ── */
+    .card-smoke { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 22px; }
+    .btn-smoke {
+      width: 100%; padding: 20px;
+      background: linear-gradient(135deg, #FF6B35, #ff8c42);
+      color: white; border: none; border-radius: 16px;
+      font-size: 1.25rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 22px rgba(255,107,53,.42);
+      transition: transform .12s, box-shadow .12s;
+    }
+    .btn-smoke:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,107,53,.52); }
+    .btn-smoke:active { transform: scale(.97); }
+
+    .over-banner {
+      width: 100%; background: linear-gradient(135deg, #FF4757, #ff6b81);
+      color: white; border-radius: 12px; padding: 10px 14px;
+      font-size: 0.88rem; font-weight: 600; text-align: center;
+    }
+
+    .btn-undo {
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 8px 18px;
+      font-size: 0.86rem; color: var(--text-muted); cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-undo:hover:not(:disabled) { background: #f1f5f9; color: var(--text); }
+    .btn-undo:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Stats ── */
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; width: 100%; max-width: 420px;
+    }
+    .stat-card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.1); text-align: center;
+    }
+    .stat-icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .stat-val { display: block; font-size: 1.35rem; font-weight: 800; }
+    .stat-lbl { display: block; font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Chart ── */
+    .card-chart { padding: 18px 18px 14px; }
+    .chart-hd { font-size: 0.97rem; font-weight: 700; margin-bottom: 14px; }
+
+    /* ── Modal ── */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal-box {
+      background: white; border-radius: 20px; padding: 28px 24px;
+      max-width: 310px; width: 100%; text-align: center;
+    }
+    .modal-box h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .modal-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.5; }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-cancel  { flex:1; padding:12px; border:1.5px solid var(--border); border-radius:12px; background:white; cursor:pointer; font-size:.93rem; }
+    .btn-reset   { flex:1; padding:12px; border:none; border-radius:12px; background:var(--danger); color:white; cursor:pointer; font-size:.93rem; font-weight:600; }
+
+    /* ── Footer ── */
+    .footer { color: rgba(255,255,255,.38); font-size: .76rem; text-align: center; padding: 6px 0 8px; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .fade-in { animation: fadeUp .3s ease-out; }
+
+    @keyframes bump { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+    .bump { animation: bump .25s ease; }
+  </style>
+</head>
+<body>
+
+<!-- ══ Setup Screen ══ -->
+<div id="s-setup" class="screen">
+  <div class="setup-wrap fade-in">
+    <h1>🚭 היי מייסון!</h1>
+    <p class="lead">בוא נתכנן ביחד את הדרך שלך לגמילה מסיגריות</p>
+
+    <div class="form-group">
+      <label>כמה סיגריות ביום אתה מעשן עכשיו?</label>
+      <input type="number" id="i-start" min="1" max="80" value="20">
+      <div class="hint">זאת תהיה מגבלת ההתחלה</div>
+    </div>
+
+    <div class="form-group">
+      <label>תוך כמה שבועות להגיע לאפס?</label>
+      <input type="number" id="i-weeks" min="4" max="52" value="12">
+      <div class="hint">12 שבועות = 3 חודשים — מומלץ</div>
+    </div>
+
+    <div class="form-group">
+      <label>מחיר חפיסה (₪)</label>
+      <input type="number" id="i-price" min="10" max="200" value="45">
+      <div class="hint">לחישוב החיסכון הכלכלי שלך</div>
+    </div>
+
+    <button class="btn-start" onclick="startJourney()">🚀 מתחיל עכשיו!</button>
+  </div>
+</div>
+
+<!-- ══ App Screen ══ -->
+<div id="s-app" class="screen">
+
+  <div class="app-top">
+    <div class="app-top-text">
+      <h2 id="hdr-title">מייסון — יום 1</h2>
+      <div class="sub" id="hdr-sub">שבוע 1 • מגבלה: 20 סיגריות</div>
+    </div>
+    <button class="btn-gear" onclick="openModal()" title="הגדרות">⚙️</button>
+  </div>
+
+  <!-- Progress ring -->
+  <div class="card card-ring fade-in">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 170 170">
+        <circle class="ring-bg" cx="85" cy="85" r="72"/>
+        <circle class="ring-fg" id="ring-fg" cx="85" cy="85" r="72"/>
+      </svg>
+      <div class="ring-inner">
+        <span class="ring-num" id="ring-num">0</span>
+        <span class="ring-sub">עישנת היום</span>
+      </div>
+    </div>
+    <div class="limit-line" id="limit-line">מגבלה יומית: <strong>20</strong></div>
+    <div class="last-cig" id="last-cig">עוד לא עישנת היום 🌟</div>
+    <div class="plan-row">
+      <span id="plan-pct">0% מהגמילה הושלם</span>
+      <span class="week-badge" id="plan-badge">שבוע 1</span>
+    </div>
+  </div>
+
+  <!-- Motivational message -->
+  <div class="card card-motiv fade-in" id="motiv-card">
+    <div class="motiv-text" id="motiv-text">טוען...</div>
+  </div>
+
+  <!-- Smoke button -->
+  <div class="card card-smoke">
+    <button class="btn-smoke" id="btn-smoke" onclick="smoked()">🚬 עישנתי</button>
+    <div class="over-banner" id="over-banner" style="display:none">
+      ⚠️ עברת את המגבלה היום — מחר מתחיל דף חדש!
+    </div>
+    <button class="btn-undo" id="btn-undo" onclick="undoLast()">↩️ ביטול האחרונה</button>
+  </div>
+
+  <!-- Stats grid -->
+  <div class="stats-grid">
+    <div class="stat-card fade-in">
+      <div class="stat-icon">💰</div>
+      <span class="stat-val" id="s-money">₪0</span>
+      <span class="stat-lbl">חסכת</span>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-icon">🚭</div>
+      <span class="stat-val" id="s-avoided">0</span>
+      <span class="stat-lbl">סיגריות שלא עישנת</span>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-icon">🔥</div>
+      <span class="stat-val" id="s-streak">0</span>
+      <span class="stat-lbl">ימים בגבול ברצף</span>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-icon">📅</div>
+      <span class="stat-val" id="s-days">1</span>
+      <span class="stat-lbl">ימים בדרך</span>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card card-chart fade-in">
+    <div class="chart-hd">📊 14 הימים האחרונים</div>
+    <canvas id="chart" height="200"></canvas>
+  </div>
+
+  <div class="footer">
+    מייסון — דרך לגמילה 🚭<br>
+    כל יום חשוב. כל סיגריה שלא עישנת היא ניצחון.
+  </div>
+</div>
+
+<!-- ══ Reset Modal ══ -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal-box">
+    <h3>⚙️ איפוס נתונים</h3>
+    <p>למחוק את כל ההיסטוריה ולהתחיל מחדש?<br>פעולה זו אינה ניתנת לביטול.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">ביטול</button>
+      <button class="btn-reset"  onclick="resetAll()">איפוס</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ─── Constants ───────────────────────────────────────────────
+const CIRC = 2 * Math.PI * 72; // r = 72
+
+const MSG = {
+  perfect: [
+    'מדהים! עוד לא עישנת היום 🌟',
+    'כל בוקר ללא סיגריה מחזק את הרצון שלך 💪',
+    'הגוף שלך מתחיל להחלים — כל שעה חשובה ❤️',
+  ],
+  good: [
+    'אתה בשליטה מלאה — המשך כך! 👍',
+    'יפה מאוד! אתה הולך בדרך הנכונה 🎯',
+    'כל סיגריה שלא עישנת היא ניצחון קטן ⭐',
+  ],
+  mid: [
+    'בחצי הדרך — שמור על הקצב!',
+    'מודעות היא כבר חצי מהגמילה 🧠',
+    'אתה בשליטה — שים לב לכמה נשאר לך',
+  ],
+  warn: [
+    '⚠️ אתה מתקרב למגבלה — האם זה באמת נחוץ?',
+    'לפני הסיגריה הבאה: שתה כוס מים ותמתין 5 דקות 💧',
+    'הסחת דעת עוזרת — צא להליכה קצרה! 🚶',
+  ],
+  over: [
+    'זה בסדר — עברת היום, אבל מחר מתחיל פרק חדש 🌅',
+    'גמילה היא מסע עם גבעות ועמקים. קום וכבוש! 💙',
+    'אל תתייאש — כל יום הוא הזדמנות חדשה 🌱',
+  ],
+};
+
+// ─── State ───────────────────────────────────────────────────
+let D = null; // appData
+let chartInst = null;
+let tickInterval = null;
+
+// ─── Persist ─────────────────────────────────────────────────
+function load() {
+  try {
+    const raw = localStorage.getItem('mason_v1');
+    if (raw) { D = JSON.parse(raw); return true; }
+  } catch {}
+  return false;
+}
+
+function save() {
+  localStorage.setItem('mason_v1', JSON.stringify(D));
+}
+
+// ─── Core calculations ────────────────────────────────────────
+function daysSince(offsetToday = 0) {
+  const s = new Date(D.startDate); s.setHours(0,0,0,0);
+  const n = new Date(); n.setHours(0,0,0,0);
+  n.setDate(n.getDate() - offsetToday);
+  return Math.max(0, Math.floor((n - s) / 86400000));
+}
+
+function limitForDay(daysAgo = 0) {
+  const days = daysSince(daysAgo);
+  const week = Math.floor(days / 7);
+  const step = D.startingLimit / D.targetWeeks;
+  return Math.max(0, Math.round(D.startingLimit - week * step));
+}
+
+function dateKey(d) { return d.toISOString().slice(0, 10); }
+function todayKey() { return dateKey(new Date()); }
+
+function countOnDate(key) {
+  return D.cigarettes.filter(ts => dateKey(new Date(ts)) === key).length;
+}
+
+function todayCount() { return countOnDate(todayKey()); }
+
+function lastCigTime() {
+  if (!D.cigarettes.length) return null;
+  return new Date(D.cigarettes[D.cigarettes.length - 1]);
+}
+
+function calcStats() {
+  const totalDays = daysSince() + 1;
+  const totalSmoked = D.cigarettes.length;
+  const projectedTotal = D.startingLimit * totalDays;
+  const totalAvoided = Math.max(0, projectedTotal - totalSmoked);
+  const moneySaved = Math.round(totalAvoided * (D.pricePerPack / 20));
+
+  let streak = 0;
+  for (let i = 0; i <= daysSince(); i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    if (countOnDate(dateKey(d)) <= limitForDay(i)) streak++;
+    else break;
+  }
+
+  return { moneySaved, totalAvoided, streak, totalDays };
+}
+
+// ─── Motivation ───────────────────────────────────────────────
+function getMotiv(count, limit) {
+  const idx = daysSince() % 3;
+  if (limit === 0 && count === 0)
+    return { text: '🎉 יום ללא עישון מוחלט! זה עצום!', cls: 'good' };
+  if (limit === 0)
+    return { text: MSG.over[idx], cls: 'bad' };
+  const r = count / limit;
+  if (count === 0)   return { text: MSG.perfect[idx], cls: 'good' };
+  if (r <= 0.4)      return { text: MSG.good[idx],    cls: 'good' };
+  if (r <= 0.65)     return { text: MSG.mid[idx],     cls: '' };
+  if (r < 1)         return { text: MSG.warn[idx],    cls: 'warn' };
+  return               { text: MSG.over[idx],          cls: 'bad' };
+}
+
+// ─── Format ───────────────────────────────────────────────────
+function timeSince(d) {
+  const m = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (m < 1) return 'לפני פחות מדקה';
+  if (m < 60) return `לפני ${m} דק'`;
+  const h = Math.floor(m / 60), rm = m % 60;
+  if (h < 24) return `לפני ${h}ש'${rm ? ' ' + rm + 'ד' : ''}`;
+  return `לפני ${Math.floor(h/24)} ימים`;
+}
+
+// ─── Actions ─────────────────────────────────────────────────
+function smoked() {
+  D.cigarettes.push(new Date().toISOString());
+  save();
+  const b = document.getElementById('btn-smoke');
+  b.classList.remove('bump');
+  void b.offsetWidth; // reflow to restart animation
+  b.classList.add('bump');
+  render();
+}
+
+function undoLast() {
+  const tk = todayKey();
+  const todayIdxs = D.cigarettes
+    .map((ts, i) => ({ ts, i }))
+    .filter(({ ts }) => dateKey(new Date(ts)) === tk);
+  if (!todayIdxs.length) return;
+  D.cigarettes.splice(todayIdxs[todayIdxs.length - 1].i, 1);
+  save();
+  render();
+}
+
+// ─── Render ───────────────────────────────────────────────────
+function updateRing(count, limit) {
+  const fg = document.getElementById('ring-fg');
+  const ratio = limit > 0 ? Math.min(1, count / limit) : (count > 0 ? 1 : 0);
+  fg.style.strokeDasharray = CIRC;
+  fg.style.strokeDashoffset = CIRC * (1 - ratio);
+  fg.style.stroke =
+    ratio === 0   ? '#d1d5db' :
+    ratio < 0.5   ? '#6BCB77' :
+    ratio < 0.8   ? '#FFA502' :
+    ratio < 1     ? '#FF6B35' : '#FF4757';
+  document.getElementById('ring-num').textContent = count;
+}
+
+let prevChartSig = '';
+function updateChart() {
+  const labels = [], actual = [], limits = [];
+  const now = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const k = dateKey(d);
+    labels.push(k.slice(5).replace('-', '/'));
+    actual.push(countOnDate(k));
+    limits.push(limitForDay(i));
+  }
+  const sig = JSON.stringify({ actual, limits });
+  if (sig === prevChartSig) return;
+  prevChartSig = sig;
+
+  const bgColors = actual.map((v, i) =>
+    v > limits[i] ? 'rgba(255,71,87,0.7)' : 'rgba(78,205,196,0.7)'
+  );
+
+  if (chartInst) {
+    chartInst.data.labels = labels;
+    chartInst.data.datasets[0].data = actual;
+    chartInst.data.datasets[0].backgroundColor = bgColors;
+    chartInst.data.datasets[1].data = limits;
+    chartInst.update('none');
+    return;
+  }
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  chartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'עישנת',
+          data: actual,
+          backgroundColor: bgColors,
+          borderRadius: 6,
+          order: 2,
+        },
+        {
+          label: 'מגבלה',
+          data: limits,
+          type: 'line',
+          borderColor: '#FF6B35',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          pointRadius: 3,
+          pointBackgroundColor: '#FF6B35',
+          fill: false,
+          tension: 0.25,
+          order: 1,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { size: 12 }, boxWidth: 14 },
+        },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { stepSize: 1 },
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 } },
+        },
+      },
+    },
+  });
+}
+
+function render() {
+  const count = todayCount();
+  const limit = limitForDay();
+  const days  = daysSince();
+  const week  = Math.floor(days / 7) + 1;
+  const pct   = Math.min(100, Math.round((days / (D.targetWeeks * 7)) * 100));
+
+  // Header
+  document.getElementById('hdr-title').textContent = `מייסון — יום ${days + 1}`;
+  document.getElementById('hdr-sub').textContent =
+    `שבוע ${week} מתוך ${D.targetWeeks} • מגבלה: ${limit} סיגריות`;
+
+  // Ring
+  updateRing(count, limit);
+  document.getElementById('limit-line').innerHTML =
+    `מגבלה יומית: <strong>${limit}</strong> סיגריות`;
+
+  // Last cigarette
+  const last = lastCigTime();
+  const lastEl = document.getElementById('last-cig');
+  if (last && dateKey(last) === todayKey()) {
+    lastEl.innerHTML = `🕐 האחרונה: <span>${timeSince(last)}</span>`;
+  } else {
+    lastEl.textContent = 'עוד לא עישנת היום 🌟';
+  }
+
+  // Plan
+  document.getElementById('plan-pct').textContent = `${pct}% מהגמילה הושלם`;
+  document.getElementById('plan-badge').textContent = `שבוע ${week}`;
+
+  // Motivation
+  const m = getMotiv(count, limit);
+  const mc = document.getElementById('motiv-card');
+  mc.className = `card card-motiv ${m.cls}`;
+  document.getElementById('motiv-text').textContent = m.text;
+
+  // Over banner
+  document.getElementById('over-banner').style.display =
+    (count >= limit && limit > 0) ? 'block' : 'none';
+
+  // Undo
+  document.getElementById('btn-undo').disabled = count === 0;
+
+  // Stats
+  const st = calcStats();
+  document.getElementById('s-money').textContent   = `₪${st.moneySaved}`;
+  document.getElementById('s-avoided').textContent = st.totalAvoided;
+  document.getElementById('s-streak').textContent  = st.streak;
+  document.getElementById('s-days').textContent    = st.totalDays;
+
+  // Chart
+  updateChart();
+}
+
+// ─── Setup ────────────────────────────────────────────────────
+function startJourney() {
+  const startingLimit = Math.max(1, parseInt(document.getElementById('i-start').value) || 20);
+  const targetWeeks   = Math.max(1, parseInt(document.getElementById('i-weeks').value) || 12);
+  const pricePerPack  = Math.max(1, parseFloat(document.getElementById('i-price').value) || 45);
+  D = { startDate: new Date().toISOString(), startingLimit, targetWeeks, pricePerPack, cigarettes: [] };
+  save();
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('s-setup').classList.remove('active');
+  document.getElementById('s-app').classList.add('active');
+  render();
+  if (tickInterval) clearInterval(tickInterval);
+  tickInterval = setInterval(render, 60000);
+}
+
+// ─── Modal ────────────────────────────────────────────────────
+function openModal()  { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+function resetAll() {
+  localStorage.removeItem('mason_v1');
+  D = null;
+  if (chartInst) { chartInst.destroy(); chartInst = null; prevChartSig = ''; }
+  if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+  closeModal();
+  document.getElementById('s-app').classList.remove('active');
+  document.getElementById('s-setup').classList.add('active');
+}
+
+// ─── Init ────────────────────────────────────────────────────
+if (load()) {
+  showApp();
+} else {
+  document.getElementById('s-setup').classList.add('active');
+}
+</script>
+</body>
+</html>
