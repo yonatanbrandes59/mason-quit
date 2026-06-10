@@ -345,6 +345,61 @@
       100% { opacity:0; transform:translate(-50%,-50%) scale(0.8); }
     }
 
+    /* ── Push-up punishment ── */
+    .pushup-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.78);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 300; padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .pushup-overlay.hidden { display: none; }
+    .pushup-box {
+      background: white; border-radius: 28px; padding: 36px 28px 24px;
+      max-width: 320px; width: 100%; text-align: center;
+      box-shadow: 0 28px 70px rgba(0,0,0,.4);
+      animation: pushupAppear .38s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes pushupAppear {
+      from { opacity:0; transform: scale(0.65) translateY(40px); }
+      to   { opacity:1; transform: scale(1)   translateY(0); }
+    }
+    .pushup-title {
+      font-size: 2.1rem; font-weight: 900; margin-bottom: 6px;
+      background: linear-gradient(135deg, #FF6B35, #FF4757);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .pushup-subtitle {
+      font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; line-height: 1.55;
+    }
+    .pushup-count-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      background: linear-gradient(135deg, #FF6B35 0%, #FF4757 100%);
+      border-radius: 20px; padding: 22px 24px 18px; margin-bottom: 22px;
+      animation: puPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes puPulse {
+      0%,100% { transform: scale(1); }
+      50%     { transform: scale(1.035); }
+    }
+    .pushup-num  { font-size: 4.2rem; font-weight: 900; color: white; line-height: 1; }
+    .pushup-unit { font-size: 1rem; color: rgba(255,255,255,.88); font-weight: 600; margin-top: 4px; }
+    .btn-done-pushups {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: #6BCB77; color: white; font-size: 1.02rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 10px; transition: transform .15s, background .15s;
+    }
+    .btn-done-pushups:active { transform: scale(.96); }
+    .btn-later-pushups {
+      width: 100%; padding: 10px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      background: white; color: var(--text-muted); font-size: 0.88rem; cursor: pointer;
+    }
+    .stat-pushup { grid-column: 1 / -1; }
+    .pushup-owed-badge {
+      display: block; margin-top: 6px;
+      font-size: 0.8rem; color: var(--danger); font-weight: 700;
+    }
+
     /* ── Progress bar at very top ── */
     .top-progress {
       width: 100%; max-width: 420px;
@@ -486,6 +541,12 @@
       <span class="stat-val" id="s-days">1</span>
       <span class="stat-lbl">ימים בדרך</span>
     </div>
+    <div class="stat-card stat-pushup fade-in">
+      <div class="stat-icon">💪</div>
+      <span class="stat-val" id="s-pushups-done">0</span>
+      <span class="stat-lbl">שכיבות סמיכה בוצעו</span>
+      <span class="pushup-owed-badge hidden" id="s-pushups-pending"></span>
+    </div>
   </div>
 
   <!-- Chart -->
@@ -496,6 +557,20 @@
 
   <!-- Yafes toast -->
   <div class="yafes-toast" id="yafes-toast">😤 יאפס יזין<br>תפסיק לעשן!</div>
+
+  <!-- Push-up punishment overlay -->
+  <div class="pushup-overlay hidden" id="pushup-overlay">
+    <div class="pushup-box">
+      <div class="pushup-title">💪 עונש!</div>
+      <div class="pushup-subtitle">עישנת? אתה יודע מה צריך לעשות...</div>
+      <div class="pushup-count-wrap">
+        <span class="pushup-num">20</span>
+        <span class="pushup-unit">שכיבות סמיכה</span>
+      </div>
+      <button class="btn-done-pushups" onclick="completePushups()">✅ סיימתי!</button>
+      <button class="btn-later-pushups" onclick="dismissPushupModal()">אחר כך</button>
+    </div>
+  </div>
 
   <div class="footer">
     מייסון — דרך לגמילה 🚭 · כל יום חשוב
@@ -654,10 +729,13 @@ function timeSince(d) {
 // ─── Actions ─────────────────────────────────────────────────
 function smoked() {
   D.cigarettes.push(new Date().toISOString());
+  if (!D.pushups_owed) D.pushups_owed = 0;
+  D.pushups_owed += 20;
   save();
   const b = document.getElementById('btn-smoke');
   b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   showYafes();
+  showPushupModal();
   render();
 }
 
@@ -667,6 +745,28 @@ function showYafes() {
   void t.offsetWidth;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+// ─── Push-up punishment ──────────────────────────────────────
+function showPushupModal() {
+  const el = document.getElementById('pushup-overlay');
+  el.classList.remove('hidden');
+  const box = el.querySelector('.pushup-box');
+  box.style.animation = 'none';
+  void box.offsetWidth;
+  box.style.animation = '';
+}
+
+function completePushups() {
+  if (!D.pushups_done) D.pushups_done = 0;
+  D.pushups_done += 20;
+  save();
+  document.getElementById('pushup-overlay').classList.add('hidden');
+  render();
+}
+
+function dismissPushupModal() {
+  document.getElementById('pushup-overlay').classList.add('hidden');
 }
 
 function undoLast() {
@@ -793,6 +893,15 @@ function render() {
   document.getElementById('s-avoided').textContent = st.avoided;
   document.getElementById('s-streak').textContent  = st.streak;
   document.getElementById('s-days').textContent    = st.totalDays;
+  document.getElementById('s-pushups-done').textContent = D.pushups_done || 0;
+  const pendingEl = document.getElementById('s-pushups-pending');
+  const pending = (D.pushups_owed || 0) - (D.pushups_done || 0);
+  if (pending > 0) {
+    pendingEl.textContent = `⚠️ ${pending} ממתינות`;
+    pendingEl.classList.remove('hidden');
+  } else {
+    pendingEl.classList.add('hidden');
+  }
 
   // Streak banner
   const sb = document.getElementById('streak-banner');
