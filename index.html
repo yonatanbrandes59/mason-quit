@@ -298,6 +298,47 @@
     .btn-cancel { flex:1; padding:12px; border:1.5px solid #e2e8f0; border-radius:12px; background:white; cursor:pointer; font-size:.93rem; }
     .btn-reset  { flex:1; padding:12px; border:none; border-radius:12px; background:var(--danger); color:white; cursor:pointer; font-size:.93rem; font-weight:700; }
 
+    /* ── Email capture modal ── */
+    .email-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.72);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 400; padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+    .email-overlay.hidden { display: none; }
+    .email-box {
+      background: white; border-radius: 26px; padding: 32px 24px 24px;
+      max-width: 320px; width: 100%; text-align: center;
+      box-shadow: 0 24px 64px rgba(0,0,0,.35);
+      animation: pushupAppear .35s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .email-title { font-size: 1.6rem; font-weight: 900; margin-bottom: 8px; }
+    .email-desc  { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.55; }
+    .email-input {
+      width: 100%; padding: 13px 14px; border: 1.5px solid #e2e8f0;
+      border-radius: 12px; font-size: 0.97rem; margin-bottom: 12px;
+      box-sizing: border-box; text-align: left; direction: ltr;
+      outline: none; transition: border-color .2s;
+    }
+    .email-input:focus { border-color: var(--primary); }
+    .btn-save-email {
+      width: 100%; padding: 13px; border: none; border-radius: 13px;
+      background: var(--primary); color: white; font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 10px; transition: transform .15s;
+    }
+    .btn-save-email:active { transform: scale(.97); }
+    .btn-skip-email {
+      width: 100%; padding: 9px; border: 1.5px solid #e2e8f0; border-radius: 11px;
+      background: white; color: var(--text-muted); font-size: 0.86rem; cursor: pointer;
+    }
+    .email-saved-bar {
+      background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 14px;
+      font-size: 0.78rem; color: rgba(255,255,255,.5); text-align: center;
+      margin-top: 4px; cursor: pointer;
+    }
+    .email-saved-bar span { color: rgba(255,255,255,.8); font-weight: 600; }
+
     /* ── Footer ── */
     .footer { color: rgba(255,255,255,.3); font-size: .73rem; text-align: center; padding: 4px 0 6px; }
 
@@ -572,8 +613,24 @@
     </div>
   </div>
 
+  <!-- Email saved display -->
+  <div class="email-saved-bar" id="email-bar" style="display:none" onclick="showEmailModal()">
+    📧 תזכורת בוקר: <span id="email-display"></span>
+  </div>
+
   <div class="footer">
     מייסון — דרך לגמילה 🚭 · כל יום חשוב
+  </div>
+
+  <!-- Email capture overlay -->
+  <div class="email-overlay hidden" id="email-overlay">
+    <div class="email-box">
+      <div class="email-title">📧 תזכורת בוקר</div>
+      <div class="email-desc">הזן את האימייל שלך וכל בוקר תקבל תזכורת לא לעשן — ותזכורת לשכיבות סמיכה אם חייבת! 💪</div>
+      <input class="email-input" type="email" id="email-input" placeholder="mason@example.com" />
+      <button class="btn-save-email" onclick="saveEmail()">✅ שמור והזכר לי כל בוקר</button>
+      <button class="btn-skip-email" onclick="skipEmail()">אחר כך</button>
+    </div>
   </div>
 </div>
 
@@ -939,8 +996,48 @@ function showApp() {
   document.getElementById('s-setup').classList.remove('active');
   document.getElementById('s-app').classList.add('active');
   render();
+  renderEmailBar();
   if (tickInterval) clearInterval(tickInterval);
   tickInterval = setInterval(render, 60000);
+  if (!localStorage.getItem('mason_email') && !localStorage.getItem('mason_email_skipped')) {
+    setTimeout(showEmailModal, 1200);
+  }
+}
+
+// ─── Email capture ───────────────────────────────────────────
+function showEmailModal() {
+  const inp = document.getElementById('email-input');
+  const stored = localStorage.getItem('mason_email');
+  if (stored) inp.value = stored;
+  document.getElementById('email-overlay').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 350);
+}
+
+function saveEmail() {
+  const val = document.getElementById('email-input').value.trim();
+  if (!val || !val.includes('@')) {
+    document.getElementById('email-input').style.borderColor = '#FF4757';
+    return;
+  }
+  localStorage.setItem('mason_email', val);
+  document.getElementById('email-overlay').classList.add('hidden');
+  renderEmailBar();
+}
+
+function skipEmail() {
+  document.getElementById('email-overlay').classList.add('hidden');
+  localStorage.setItem('mason_email_skipped', '1');
+}
+
+function renderEmailBar() {
+  const email = localStorage.getItem('mason_email');
+  const bar   = document.getElementById('email-bar');
+  if (email) {
+    document.getElementById('email-display').textContent = email;
+    bar.style.display = 'block';
+  } else {
+    bar.style.display = 'none';
+  }
 }
 
 // ─── Modal ───────────────────────────────────────────────────
